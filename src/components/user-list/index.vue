@@ -21,7 +21,7 @@
       <el-table-column prop="avatar" label="头像" width="100">
         <template #default="{ row }">
           <el-avatar
-            :src="row.avatar || undefined"
+            :src="row.avatar || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2235%22 r=%2215%22 fill=%22%23dcdfe6%22/%3E%3Cpath d=%22M10 90 C10 80 20 75 50 75 C80 75 90 80 90 90%22 fill=%22%23dcdfe6%22/%3E%3C/svg%3E'"
             class="avatar"
           >
             <el-icon v-if="!row.avatar"><User /></el-icon>
@@ -114,13 +114,16 @@
             v-model:file-list="avatarFileList"
             class="avatar-uploader"
             :show-file-list="false"
-            :on-success="handleAvatarSuccess"
             :before-upload="beforeAvatarUpload"
-            action=""
+            :auto-upload="false"
+            :on-change="handleAvatarChange"
+            action="#"
             accept="image/*"
           >
             <img v-if="addForm.avatar" :src="addForm.avatar" class="avatar-preview" />
-            <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
+            <div v-else class="avatar-uploader-icon-wrapper">
+              <el-icon class="avatar-uploader-icon"><Plus /></el-icon>
+            </div>
           </el-upload>
         </el-form-item>
         <el-form-item label="邮箱" prop="email">
@@ -167,11 +170,15 @@
             :show-file-list="false"
             :on-success="handleEditAvatarSuccess"
             :before-upload="beforeAvatarUpload"
-            action=""
+            :auto-upload="false"
+            :on-change="handleEditAvatarChange"
+            action="#"
             accept="image/*"
           >
             <img v-if="editForm.avatar" :src="editForm.avatar" class="avatar-preview" />
-            <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
+            <div v-else class="avatar-uploader-icon-wrapper">
+              <el-icon class="avatar-uploader-icon"><Plus /></el-icon>
+            </div>
           </el-upload>
         </el-form-item>
         <el-form-item label="邮箱" prop="email">
@@ -225,7 +232,7 @@
         <div class="detail-item">
           <span class="detail-label">头像：</span>
           <el-avatar
-            :src="detailUser.avatar || undefined"
+            :src="detailUser.avatar || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2235%22 r=%2215%22 fill=%22%23dcdfe6%22/%3E%3Cpath d=%22M10 90 C10 80 20 75 50 75 C80 75 90 80 90 90%22 fill=%22%23dcdfe6%22/%3E%3C/svg%3E'"
             class="detail-avatar"
           >
             <el-icon v-if="!detailUser.avatar"><User /></el-icon>
@@ -424,15 +431,30 @@ const beforeAvatarUpload: UploadProps['beforeUpload'] = (rawFile) => {
   return true
 }
 
-// 添加头像上传成功处理
-const handleAvatarSuccess = (_res: any, file: UploadFile) => {
-  // 在实际项目中，这里应该上传到服务器并获取URL
-  // 这里使用本地URL模拟
+// 处理添加头像变化
+const handleAvatarChange = (file: UploadFile) => {
+  if (file.raw && !beforeAvatarUpload(file.raw)) return false
   const reader = new FileReader()
   reader.onload = (e) => {
     addForm.value.avatar = e.target?.result as string
   }
-  reader.readAsDataURL(file.raw as File)
+  if (file.raw) {
+    reader.readAsDataURL(file.raw)
+  }
+  return false
+}
+
+// 处理编辑头像变化
+const handleEditAvatarChange = (file: UploadFile) => {
+  if (file.raw && !beforeAvatarUpload(file.raw)) return false
+  const reader = new FileReader()
+  reader.onload = (e) => {
+    editForm.value.avatar = e.target?.result as string
+  }
+  if (file.raw) {
+    reader.readAsDataURL(file.raw)
+  }
+  return false
 }
 
 // 编辑头像上传成功处理
@@ -560,8 +582,26 @@ const emitUpdate = () => {
   object-fit: cover;
 }
 
+.avatar-uploader-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background-color: #f5f7fa;
+  border: 1px dashed #dcdfe6;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+
+.avatar-uploader-icon-wrapper:hover {
+  border-color: #409eff;
+}
+
 .avatar-uploader-icon {
   font-size: 24px;
+  color: #c0c4cc;
 }
 
 .pagination {
